@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainium 구조도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 안쪽 칩에서 바깥 데이터센터까지 중첩 박스, 오른쪽 열에 층별 기업 */
+:root {
+  --bg: #f4f6f9;
+  --ink: #131a24;
+  --muted: #5a6677;
+  --line: #b9c3d1;
+  --accent: #d9650b;
+  --accent-soft: #fde6cf;
+  --l4: #e9edf3;
+  --l3: #dbe5f2;
+  --l2: #c9dbf0;
+  --part: #f7f9fc;
+  --net: #cfe9e3;
+  --font-body: "IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141b; --ink: #e8edf4; --muted: #9aa6b6; --line: #3a4656; --accent: #ff9a4d; --accent-soft: #4a2e17;
+    --l4: #182029; --l3: #1d2a3a; --l2: #243a52; --part: #162030; --net: #1c3d38;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141b; --ink: #e8edf4; --muted: #9aa6b6; --line: #3a4656; --accent: #ff9a4d; --accent-soft: #4a2e17;
+  --l4: #182029; --l3: #1d2a3a; --l2: #243a52; --part: #162030; --net: #1c3d38;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.6; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: 28px; margin: 0; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 8px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; color: var(--muted); }
+p strong { color: var(--ink); }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; min-width: 820px; height: auto; color: var(--ink); }
+figcaption { font-size: 14px; color: var(--muted); max-width: 72ch; }
+.note { font-size: 13px; }
+
+svg text { font-family: var(--font-body); fill: var(--ink); }
+.tb { font-size: 15px; font-weight: 700; }
+.t  { font-size: 13px; }
+.ts { font-size: 12px; fill: var(--muted); }
+.co { font-size: 12.5px; }
+.tiny { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.l4 { fill: var(--l4); stroke: var(--line); }
+.l3 { fill: var(--l3); stroke: var(--line); }
+.l2 { fill: var(--l2); stroke: var(--line); }
+.part { fill: var(--part); stroke: var(--line); }
+.net { fill: var(--net); stroke: var(--line); }
+.hot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.ld { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.frame { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ball { fill: var(--muted); }
+.mid { text-anchor: middle; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Trainium 구조도: 칩 하나에서 데이터센터까지</h1>
+    <p style="margin-top:8px">Trainium은 <strong>칩 한 개</strong>입니다. 서버, 랙, 네트워크는 그 칩을 둘러싼 바깥 층이고, HBM은 칩 패키지 안에 같이 들어갑니다. 아래 두 그림에서 바깥 층 → 칩 내부 순서로 봅니다.</p>
+  </header>
+
+  <section>
+    <h2>그림 1. 전체 구조: 바깥에서 안쪽으로</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1040 800" role="img" aria-label="데이터센터 안에 랙, 랙 안에 서버, 서버 안에 Trainium 칩 16개가 들어 있는 중첩 구조와 층별 담당 기업">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+
+        <!-- L4 데이터센터 -->
+        <rect class="l4" x="30" y="20" width="650" height="750" rx="16"/>
+        <text class="tb" x="52" y="50">④ 데이터센터</text>
+        <text class="ts" x="52" y="68">랙 수천~수만 개를 모아 둔 건물</text>
+
+        <!-- L3 랙 -->
+        <rect class="l3" x="50" y="84" width="610" height="590" rx="14"/>
+        <text class="tb" x="70" y="112">③ 랙 / UltraServer</text>
+        <text class="ts" x="70" y="130">서버 4대(칩 64개)를 고속 링크로 묶어 큰 가속기 하나처럼 사용</text>
+
+        <rect class="net" x="70" y="142" width="570" height="46" rx="8"/>
+        <text class="t mid" x="355" y="170">NeuronLink(칩↔칩) · EFA 이더넷(서버↔서버) · 스위치</text>
+
+        <rect class="part" x="70" y="204" width="570" height="28" rx="6"/>
+        <text class="t" x="86" y="223">서버 #1 · 칩 16개</text>
+        <rect class="part" x="70" y="240" width="570" height="28" rx="6"/>
+        <text class="t" x="86" y="259">서버 #2 · 칩 16개</text>
+        <text class="ts mid" x="355" y="288">⋮ 같은 서버가 더 있음 (아래는 서버 한 대를 펼친 모습)</text>
+
+        <!-- L2 서버 -->
+        <rect class="l2" x="70" y="300" width="570" height="350" rx="12"/>
+        <text class="tb" x="90" y="328">② 서버 (Trn2 인스턴스 1대)</text>
+        <text class="ts" x="90" y="346">칩 16개 + 호스트 CPU + 네트워크 카드 + 전원·냉각</text>
+
+        <rect class="part" x="90" y="366" width="170" height="44" rx="6"/>
+        <text class="t mid" x="175" y="393">호스트 CPU</text>
+        <rect class="part" x="270" y="366" width="170" height="44" rx="6"/>
+        <text class="t mid" x="355" y="393">메인보드 · PCB</text>
+        <rect class="part" x="450" y="366" width="170" height="44" rx="6"/>
+        <text class="t mid" x="535" y="393">네트워크 카드(EFA)</text>
+
+        <text class="t" x="90" y="436">① Trainium 칩 × 16</text>
+        <!-- 칩 16개: 8열 x 2행 -->
+        <rect class="hot" x="90"  y="448" width="56" height="52" rx="6"/>
+        <rect class="part" x="158" y="448" width="56" height="52" rx="6"/>
+        <rect class="part" x="226" y="448" width="56" height="52" rx="6"/>
+        <rect class="part" x="294" y="448" width="56" height="52" rx="6"/>
+        <rect class="part" x="362" y="448" width="56" height="52" rx="6"/>
+        <rect class="part" x="430" y="448" width="56" height="52" rx="6"/>
+        <rect class="part" x="498" y="448" width="56" height="52" rx="6"/>
+        <rect class="part" x="566" y="448" width="56" height="52" rx="6"/>
+        <rect class="part" x="90"  y="512" width="56" height="52" rx="6"/>
+        <rect class="part" x="158" y="512" width="56" height="52" rx="6"/>
+        <rect class="part" x="226" y="512" width="56" height="52" rx="6"/>
+        <rect class="part" x="294" y="512" width="56" height="52" rx="6"/>
+        <rect class="part" x="362" y="512" width="56" height="52" rx="6"/>
+        <rect class="part" x="430" y="512" width="56" height="52" rx="6"/>
+        <rect class="part" x="498" y="512" width="56" height="52" rx="6"/>
+        <rect class="part" x="566" y="512" width="56" height="52" rx="6"/>
+        <text class="tiny" x="118" y="479" style="fill:var(--accent);font-weight:700">Trn</text>
+        <text class="tiny" x="186" y="479">Trn</text><text class="tiny" x="254" y="479">Trn</text><text class="tiny" x="322" y="479">Trn</text>
+        <text class="tiny" x="390" y="479">Trn</text><text class="tiny" x="458" y="479">Trn</text><text class="tiny" x="526" y="479">Trn</text><text class="tiny" x="594" y="479">Trn</text>
+        <text class="tiny" x="118" y="543">Trn</text><text class="tiny" x="186" y="543">Trn</text><text class="tiny" x="254" y="543">Trn</text><text class="tiny" x="322" y="543">Trn</text>
+        <text class="tiny" x="390" y="543">Trn</text><text class="tiny" x="458" y="543">Trn</text><text class="tiny" x="526" y="543">Trn</text><text class="tiny" x="594" y="543">Trn</text>
+        <text class="ts" x="90" y="592">칩끼리는 NeuronLink로 직결됩니다.</text>
+        <text class="t" x="90" y="620" style="fill:var(--accent);font-weight:700">강조한 칩 1개를 확대한 것이 그림 2입니다</text>
+
+        <!-- 전력·냉각 -->
+        <rect class="part" x="50" y="694" width="610" height="52" rx="10"/>
+        <text class="t mid" x="355" y="725">전력 · 냉각 설비 (랙 전력 밀도가 올라 수혜)</text>
+
+        <!-- 오른쪽 콜아웃 -->
+        <path class="ld" d="M680 44 H712"/>
+        <text class="tb" x="722" y="48">AWS 직접</text>
+        <text class="ts" x="722" y="66">건설·운영, 고객은 인스턴스로 임대</text>
+
+        <path class="ld" d="M640 165 H712"/>
+        <text class="tb" x="722" y="152">네트워킹·연결</text>
+        <text class="co" x="722" y="172">Astera Labs · 리타이머·스위치</text>
+        <text class="co" x="722" y="190">Credo · AEC 구리 케이블</text>
+        <text class="co" x="722" y="208">Coherent·Lumentum · 광모듈</text>
+        <text class="co" x="722" y="226">Marvell · 광 DSP</text>
+
+        <path class="ld" d="M640 336 H712"/>
+        <text class="tb" x="722" y="322">서버 설계·조립</text>
+        <text class="ts" x="722" y="342">설계는 AWS, 조립은 대만 ODM</text>
+        <text class="co" x="722" y="362">Wiwynn · Quanta 등</text>
+        <text class="ts" x="722" y="380">보도마다 달라 재확인 필요</text>
+
+        <path class="ld" d="M622 474 H712"/>
+        <text class="tb" x="722" y="460" style="fill:var(--accent)">Trainium 칩</text>
+        <text class="co" x="722" y="480">설계 Annapurna Labs(AWS)</text>
+        <text class="co" x="722" y="498">백엔드 Alchip · Marvell</text>
+        <text class="co" x="722" y="516">제조 TSMC</text>
+        <text class="co" x="722" y="534">메모리 SK하이닉스 등</text>
+
+        <path class="ld" d="M660 720 H712"/>
+        <text class="tb" x="722" y="716">전력·냉각</text>
+        <text class="co" x="722" y="736">Vertiv · Delta 등</text>
+      </svg>
+      </div>
+      <figcaption>데이터센터 안에 랙, 랙 안에 서버, 서버 안에 칩 16개가 들어갑니다. 이 중 Trainium이라고 부르는 것은 가장 안쪽의 칩 한 개뿐입니다. 위 층들은 AWS가 설계하고 여러 부품·조립사가 채웁니다.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>그림 2. 칩 한 개를 확대하면</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1040 380" role="img" aria-label="Trainium 칩 패키지를 위와 옆에서 본 그림. 연산 다이와 HBM이 인터포저와 기판 위에 한 패키지로 올라가 있다">
+        <!-- 위에서 본 모습 -->
+        <text class="tb" x="30" y="46">위에서 본 모습</text>
+        <rect class="l2" x="30" y="70" width="300" height="250" rx="12"/>
+        <rect class="hot" x="122" y="105" width="116" height="90" rx="6"/>
+        <rect class="hot" x="122" y="205" width="116" height="90" rx="6"/>
+        <text class="t mid" x="180" y="146">연산 다이</text>
+        <text class="ts mid" x="180" y="164">NeuronCore</text>
+        <text class="t mid" x="180" y="246">연산 다이</text>
+        <text class="ts mid" x="180" y="264">NeuronCore</text>
+        <rect class="part" x="45" y="105" width="65" height="90" rx="5"/>
+        <rect class="part" x="45" y="205" width="65" height="90" rx="5"/>
+        <rect class="part" x="250" y="105" width="65" height="90" rx="5"/>
+        <rect class="part" x="250" y="205" width="65" height="90" rx="5"/>
+        <text class="t mid" x="77" y="156">HBM</text><text class="t mid" x="77" y="256">HBM</text>
+        <text class="t mid" x="282" y="156">HBM</text><text class="t mid" x="282" y="256">HBM</text>
+        <text class="ts" x="30" y="344">Trainium2 기준: 연산 다이 2개 + HBM 4개(총 96GB)</text>
+
+        <!-- 옆에서 본 단면 -->
+        <text class="tb" x="550" y="46" text-anchor="middle">옆에서 본 단면</text>
+        <rect class="frame" x="360" y="100" width="380" height="156" rx="8"/>
+
+        <rect class="part" x="380" y="112" width="80" height="74" rx="4"/>
+        <path class="ld" d="M380 130 H460 M380 148 H460 M380 166 H460"/>
+        <text class="t mid" x="420" y="154" style="paint-order:stroke;stroke:var(--part);stroke-width:4px">HBM</text>
+
+        <rect class="hot" x="475" y="122" width="150" height="64" rx="4"/>
+        <text class="t mid" x="550" y="159">연산 다이</text>
+
+        <rect class="part" x="640" y="112" width="80" height="74" rx="4"/>
+        <path class="ld" d="M640 130 H720 M640 148 H720 M640 166 H720"/>
+        <text class="t mid" x="680" y="154" style="paint-order:stroke;stroke:var(--part);stroke-width:4px">HBM</text>
+
+        <rect class="net" x="372" y="190" width="356" height="22" rx="3"/>
+        <text class="ts mid" x="550" y="205">인터포저</text>
+        <rect class="l3" x="366" y="216" width="368" height="34" rx="3"/>
+        <text class="ts mid" x="550" y="238">패키지 기판</text>
+
+        <g class="ball">
+          <circle cx="390" cy="266" r="5"/><circle cx="410" cy="266" r="5"/><circle cx="430" cy="266" r="5"/><circle cx="450" cy="266" r="5"/>
+          <circle cx="470" cy="266" r="5"/><circle cx="490" cy="266" r="5"/><circle cx="510" cy="266" r="5"/><circle cx="530" cy="266" r="5"/>
+          <circle cx="550" cy="266" r="5"/><circle cx="570" cy="266" r="5"/><circle cx="590" cy="266" r="5"/><circle cx="610" cy="266" r="5"/>
+          <circle cx="630" cy="266" r="5"/><circle cx="650" cy="266" r="5"/><circle cx="670" cy="266" r="5"/><circle cx="690" cy="266" r="5"/>
+          <circle cx="710" cy="266" r="5"/>
+        </g>
+        <rect class="l4" x="350" y="282" width="400" height="26" rx="3"/>
+        <text class="ts mid" x="550" y="300">서버 메인보드</text>
+        <text class="t mid" x="550" y="340" style="fill:var(--accent);font-weight:700">점선 안 전체가 Trainium 칩 1개(패키지)</text>
+
+        <!-- 오른쪽 콜아웃 -->
+        <path class="ld" d="M550 122 V90 H758"/>
+        <text class="tb" x="768" y="86">연산 다이</text>
+        <text class="co" x="768" y="104">설계 Annapurna Labs·Alchip</text>
+        <text class="co" x="768" y="122">제조 TSMC</text>
+
+        <path class="ld" d="M720 150 H758"/>
+        <text class="tb" x="768" y="154">HBM</text>
+        <text class="co" x="768" y="172">SK하이닉스·삼성·Micron</text>
+
+        <path class="ld" d="M728 201 H758"/>
+        <text class="tb" x="768" y="204">인터포저</text>
+        <text class="co" x="768" y="222">TSMC CoWoS 패키징</text>
+
+        <path class="ld" d="M734 233 H758"/>
+        <text class="tb" x="768" y="248">패키지 기판</text>
+        <text class="co" x="768" y="266">Ibiden·Unimicron 등</text>
+
+        <path class="ld" d="M750 295 H758"/>
+        <text class="tb" x="768" y="298">서버 메인보드</text>
+        <text class="co" x="768" y="316">AWS 설계 · ODM 조립</text>
+      </svg>
+      </div>
+      <figcaption>HBM은 연산 다이 바로 옆에 인터포저 위로 같이 올라갑니다. 그래서 HBM 공급량과 TSMC CoWoS 캐파가 칩 생산량을 직접 제약합니다.</figcaption>
+    </figure>
+  </section>
+
+  <p class="note">기업 배치는 공개 보도와 제 기억을 정리한 것입니다. 설계 파트너 간 물량 배분, ODM 구성, 세대별 공정은 바뀔 수 있으니 투자 판단 전에는 최신 자료로 확인하세요.</p>
+</main>
+</body>
+</html>
