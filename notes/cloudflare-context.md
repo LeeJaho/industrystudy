@@ -61,3 +61,16 @@
 - Akamai–Anthropic: https://www.akamai.com/newsroom/press-release/akamai-announces-11-6-billion-multi-year-agreement-with-anthropic-to-support-growing-demand
 - TechCrunch Akamai: https://techcrunch.com/2026/09/25/anthropic-to-pay-akamai-11-6-billion-over-seven-years-in-cloud-deal/
 - SDxCentral Cloudflare–OpenAI: https://www.sdxcentral.com/news/cloudflare-helped-openai-save-token-expenses-in-blowout-quarter
+
+## 5. 후속 세션 검증 결과 (2026-12-15) — 상세는 `cloudflare-us.html`
+
+- 8-K 본문: "single-tenant CPU compute infrastructure services". 서버리스(Workers) 과금 구조가 아니라 전용 인프라 고정 약정이다. 앞의 "Workers CPU ms 과금이 이 딜의 해자"라는 해석은 수정이 필요하다(그 논리는 $0.75B pool-of-funds와 일반 망 사업에 해당).
+- 기간: 트랜치별로 납품·인수 시점부터 84개월. CPU 계약은 "약 $7.9B, 조정·지연 할인·크레딧 차감 전" 금액이다. $0.75B pool-of-funds는 보도자료에만 나온다.
+- 데이터센터: 클라우드플레어가 운영을 통제하지 않는 제3자 데이터센터(콜로케이션)를 쓴다. 리스크 항목에 "DC 공간 계약 지연"이 있다. 건물은 짓지 않는다. $2.3B CapEx 내역은 공시되지 않았지만 서버·부품으로 보는 게 합리적이다(추정).
+- 해지 조건: 지연이 길어지면 미납분 해지, 사이트별 가용성 미달이면 해당분만 해지(전체 아님), 특정 회사로 경영권이 바뀌면 해지, 그 외 중대 위반·파산.
+- 12/14 가이던스 상향분에 대한 계약 기여는 "de minimis"다. 즉 상향은 기존 사업 덕분이다.
+- Q3 매출총이익률은 72.4%다(콜 기준, 이전에 쓴 "약 75%"는 틀림).
+- Q3 콜에서 OpenAI가 언급된 건 크롤링 힌트 유료 서비스 맥락이다. 고객 추정 근거로는 약하다.
+- 2027년 계약 매출 추정을 약 $0.3~0.45B로 낮춘다(하반기 램프 기준).
+- 아카마이와 비교: CapEx/계약액이 아카마이는 47%($5.5B/$11.6B), 클라우드플레어는 29%($2.3B/$7.9B)다.
+- 같은 날 Cloudflare Everywhere(고객 DC나 프라이빗 클라우드에서 Workers·DO·Containers 실행)도 발표했다. 보도자료에는 $8.6B 딜과의 연결 언급이 없다.

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클라우드플레어 기업 스터디</title>
+<meta name="claude:search" content="클라우드플레어(NYSE: NET)를 처음 공부하는 사람 기준으로 정리한 기업 스터디. 사업 부문별 제품과 과금 방식, 보안 회사가 CPU를 파는 이유, 2026-12-14 $8.6B AI 컴퓨팅 계약(전용 단일 테넌트 CPU 인프라)의 구조, 데이터센터와 CapEx의 성격, 이전 해석 정정과 투자 체크포인트를 SEC 8-K 원문 기준으로 다이어그램과 표로 담았다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#e9ecf1);--mute:light-dark(#555,#a3abb8);--line:light-dark(#e3e5e8,#262b33);--card:light-dark(#f6f7f9,#161a21);--card2:light-dark(#fff,#0e1116);--orange:#f38020;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--red:#e6261f;--violet:#7a4dff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Figtree,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+main,header .in,nav .in,footer{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--orange);color:#1a0d00;padding:48px 0 0}
+header h1{font:900 clamp(32px,5vw,52px)/1.08 Figtree,"Noto Sans KR",sans-serif;margin:0 0 14px}
+header p{max-width:820px;font-size:17px;margin:0 0 10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;margin-top:20px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:rgba(0,0,0,.18);margin-bottom:28px}
+.kpis div{background:var(--orange);padding:14px}
+.kpis b{display:block;font:800 26px/1.1 Figtree,sans-serif}
+.kpis span{font-size:13px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:3px solid var(--ink);z-index:5}
+@media(max-width:900px){nav{position:static}}
+nav .in{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--orange)}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+h2{font:800 clamp(26px,3.4vw,36px)/1.15 Figtree,"Noto Sans KR",sans-serif;margin:0 0 8px;display:flex;gap:12px;align-items:center}
+h2 i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c,var(--orange));color:#fff;font:800 16px/34px Figtree;text-align:center;font-style:normal}
+h3{font-size:20px;margin:28px 0 8px}
+.lead{color:var(--mute);max-width:860px;margin:0 0 18px}
+p,li{max-width:900px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0 20px}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+td b{white-space:nowrap}
+.tk{font:600 12px/1 Figtree;background:var(--card);border:1px solid var(--line);padding:3px 6px;border-radius:4px;white-space:nowrap}
+.pill{display:inline-block;font:700 12px/1 Figtree,"Noto Sans KR";padding:4px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.ok{background:var(--green)}.fix{background:var(--red)}.unk{background:#8a8f98}.est{background:var(--violet)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.grid>div{background:var(--card);padding:16px 18px;border-radius:10px;border-top:5px solid var(--c,var(--orange))}
+.grid h4{margin:0 0 6px;font-size:17px}
+.grid p{margin:0 0 8px;font-size:15px}
+.note{background:var(--card);border-left:5px solid var(--amber);padding:14px 18px;border-radius:6px;margin:16px 0}
+.warn{border-left-color:var(--red)}.good{border-left-color:var(--green)}
+blockquote{margin:10px 0;padding:10px 16px;border-left:4px solid var(--orange);background:var(--card);font-size:15px;border-radius:4px}
+blockquote cite{display:block;font-size:12px;color:var(--mute);font-style:normal;margin-top:4px}
+.spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:14px 0 6px;border-radius:10px;overflow:hidden}
+.spec div{padding:14px 16px;color:#fff}
+.spec h4{margin:0 0 4px;font-size:16px}.spec p{margin:0;font-size:14px}
+.spec div:nth-child(1){background:#2f7d4f}.spec div:nth-child(2){background:#3a64b8}.spec div:nth-child(3){background:#b5481a;outline:4px solid var(--amber);outline-offset:-4px}
+@media(max-width:760px){.spec{grid-template-columns:minmax(0,1fr)}}
+.bars div{display:grid;grid-template-columns:170px minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bars i{display:block;height:18px;background:var(--c,var(--orange));border-radius:3px}
+svg text{font-family:Figtree,"Noto Sans KR",sans-serif}
+.dia{background:var(--card);border-radius:12px;padding:10px;margin:10px 0}
+.dia svg{display:block;width:100%;min-width:760px;height:auto}
+.s-card{fill:var(--card2);stroke:var(--line)}
+.s-ink{fill:var(--ink)}.s-mute{fill:var(--mute)}
+.s-line{stroke:var(--mute);fill:none}
+.s-net{fill:color-mix(in srgb,var(--orange) 10%,var(--card2));stroke:var(--orange)}
+footer{padding:30px 20px 60px;font-size:14px;color:var(--mute)}
+footer a{color:var(--blue);overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.bars div{grid-template-columns:110px minmax(0,1fr) 70px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="in">
+<h1>클라우드플레어 <span style="font-weight:600">NYSE: NET</span></h1>
+<p><b>한 줄 요약:</b> 클라우드플레어는 "방화벽 회사"가 아니라 <b>전 세계 330개+ 도시에 깔린 자체 서버망을 빌려주는 회사</b>다. 그 서버들이 처음엔 웹사이트 앞단을 지키는 데(보안·CDN) 쓰였고, 지금은 같은 서버에서 남의 코드를 대신 돌려주는 데(개발자 플랫폼) 쓰인다. 12/14 계약은 그 "서버 굴리는 능력"을 AI 랩 한 곳에 <b>전용 CPU 클러스터</b>로 통째로 파는 첫 사례다.</p>
+<p style="font-size:14px">기준일 2026-12-15 · 1차 자료(SEC 8-K, 실적 발표·콜, Cloudflare 공식 페이지) 우선. 추정은 <span class="pill est">추정</span>으로 따로 표시함.</p>
+<div class="hero">
+<div></div>
+<div class="kpis">
+<div><b>$2.99B</b><span>FY2026 매출 가이던스 (+약 38%)</span></div>
+<div><b>+39%</b><span>2026 Q3 매출 성장률 ($782.5M)</span></div>
+<div><b>$8.6B+</b><span>12/14 AI 랩 계약 (CPU 인프라 $7.9B + 클라우드 약정 $0.75B+)</span></div>
+<div><b>$2.3B</b><span>계약용 추가 CapEx (평소 연간 네트워크 CapEx의 약 5배)</span></div>
+</div>
+</div>
+</div>
+</header>
+<nav><div class="in">
+<a href="#map">한 장 지도</a><a href="#q1">① 뭘 파나</a><a href="#q2">② 왜 CPU</a><a href="#q3">③ 어떻게 제공</a><a href="#q4">④ 왜 클플</a><a href="#q5">⑤ 데이터센터·CapEx</a><a href="#fix">이전 해석 정정</a><a href="#num">숫자·리스크</a><a href="#check">체크포인트</a>
+</div></nav>
+<main>
+
+<section id="map">
+<h2><i>0</i>한 장으로 보는 클라우드플레어</h2>
+<p class="lead">왼쪽에서 들어온 트래픽이 주황색 네트워크(클라우드플레어 서버)를 거쳐 오른쪽 목적지로 간다. 제품은 전부 이 주황색 안의 <b>같은 서버</b>에서 돌아간다. 이번 CPU 계약(맨 아래 점선 박스)만 예외로, 이 망 밖의 <b>전용 클러스터</b>다.</p>
+<div class="dia scroll">
+<svg viewBox="0 0 1000 640" role="img" aria-label="클라우드플레어 트래픽 흐름과 제품 레이어, CPU 계약 위치 다이어그램">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#f38020"/></marker>
+</defs>
+<!-- left: sources -->
+<text x="20" y="28" class="s-mute" font-size="13" font-weight="700">들어오는 트래픽</text>
+<rect x="20" y="44" width="170" height="64" rx="8" class="s-card"/>
+<text x="34" y="70" class="s-ink" font-size="15" font-weight="700">① 웹 방문자·앱 사용자</text>
+<text x="34" y="92" class="s-mute" font-size="12">(+공격자·봇 섞여 있음)</text>
+<rect x="20" y="124" width="170" height="64" rx="8" class="s-card"/>
+<text x="34" y="150" class="s-ink" font-size="15" font-weight="700">② 회사 직원·지사</text>
+<text x="34" y="172" class="s-mute" font-size="12">노트북·사무실 네트워크</text>
+<rect x="20" y="204" width="170" height="64" rx="8" class="s-card"/>
+<text x="34" y="230" class="s-ink" font-size="15" font-weight="700">③ 개발자·AI 에이전트</text>
+<text x="34" y="252" class="s-mute" font-size="12">"내 코드 대신 돌려줘"</text>
+<!-- network -->
+<rect x="225" y="20" width="545" height="380" rx="14" class="s-net" stroke-width="2"/>
+<text x="245" y="46" fill="#f38020" font-size="16" font-weight="800">클라우드플레어 글로벌 네트워크 — 340개+ 도시, 자체 설계 서버</text>
+<text x="245" y="66" class="s-mute" font-size="12">모든 서버가 모든 서비스를 돌림 → 신제품 한계비용 낮음 (통신사·IX·콜로 DC에 랙을 넣는 방식)</text>
+<!-- layers -->
+<rect x="245" y="80" width="505" height="58" rx="8" fill="#2f7d4f"/>
+<text x="260" y="104" fill="#fff" font-size="14" font-weight="800">네트워크 서비스</text>
+<text x="260" y="124" fill="#fff" font-size="12">Magic Transit(회사 IP 대역 전체 DDoS 방어) · Magic WAN · Magic Firewall · Spectrum</text>
+<rect x="245" y="146" width="505" height="58" rx="8" fill="#3a64b8"/>
+<text x="260" y="170" fill="#fff" font-size="14" font-weight="800">애플리케이션 서비스 (원래 본업)</text>
+<text x="260" y="190" fill="#fff" font-size="12">DNS · CDN(캐시) · DDoS · WAF · 봇 관리 · SSL · API 보호 · 로드밸런싱</text>
+<rect x="245" y="212" width="505" height="58" rx="8" fill="#7a4dff"/>
+<text x="260" y="236" fill="#fff" font-size="14" font-weight="800">Zero Trust / SASE (Cloudflare One)</text>
+<text x="260" y="256" fill="#fff" font-size="12">Access(사내앱 접속) · Gateway(웹 필터) · CASB · DLP · 브라우저 격리 · 이메일 보안</text>
+<rect x="245" y="278" width="505" height="104" rx="8" fill="#b5481a"/>
+<text x="260" y="302" fill="#fff" font-size="14" font-weight="800">개발자 플랫폼 + AI (가장 빠르게 크는 축)</text>
+<text x="260" y="322" fill="#fff" font-size="12">CPU: Workers(서버리스) · Durable Objects(상태) · Containers · Sandbox · Browser Rendering</text>
+<text x="260" y="341" fill="#fff" font-size="12">저장: R2 · D1 · KV · Vectorize   │   GPU: Workers AI(추론) · AI Gateway</text>
+<text x="260" y="360" fill="#fff" font-size="12">에이전트: Agents SDK · 원격 MCP · Web Bot Auth · Pay-per-crawl · AI Crawl Control</text>
+<!-- arrows in -->
+<path d="M190,76 L243,108" class="s-line" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M190,156 L243,240" class="s-line" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M190,236 L243,320" class="s-line" stroke-width="2" marker-end="url(#ar)"/>
+<!-- right: destinations -->
+<text x="810" y="28" class="s-mute" font-size="13" font-weight="700">나가는 곳</text>
+<rect x="810" y="44" width="172" height="80" rx="8" class="s-card"/>
+<text x="824" y="70" class="s-ink" font-size="14" font-weight="700">고객의 원본 서버</text>
+<text x="824" y="90" class="s-mute" font-size="12">AWS·자체 IDC 등 (Origin)</text>
+<text x="824" y="108" class="s-mute" font-size="12">깨끗한 트래픽만 도착</text>
+<rect x="810" y="140" width="172" height="80" rx="8" class="s-card"/>
+<text x="824" y="166" class="s-ink" font-size="14" font-weight="700">사내 앱·인터넷</text>
+<text x="824" y="186" class="s-mute" font-size="12">VPN 대체 경로</text>
+<rect x="810" y="236" width="172" height="146" rx="8" class="s-card"/>
+<text x="824" y="262" class="s-ink" font-size="14" font-weight="700">응답은 엣지에서 바로</text>
+<text x="824" y="282" class="s-mute" font-size="12">원본 서버 없이도</text>
+<text x="824" y="300" class="s-mute" font-size="12">클플 서버가 코드 실행</text>
+<text x="824" y="318" class="s-mute" font-size="12">→ "클라우드" 역할</text>
+<text x="824" y="346" class="s-mute" font-size="12">에이전트가 찾아가는</text>
+<text x="824" y="364" class="s-mute" font-size="12">웹사이트도 이 망 뒤에 많음</text>
+<path d="M770,108 L808,86" class="s-line" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M770,240 L808,180" class="s-line" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M770,330 L808,310" class="s-line" stroke-width="2" marker-end="url(#ar)"/>
+<!-- CPU contract box -->
+<rect x="225" y="440" width="545" height="180" rx="14" fill="none" stroke="#ffb400" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="245" y="468" fill="#c98a00" font-size="16" font-weight="800">★ 12/14 계약: 단일 테넌트 전용 CPU 인프라 ($7.9B, 2027년 분할 납품)</text>
+<rect x="245" y="482" width="160" height="120" rx="8" class="s-card"/>
+<text x="258" y="506" class="s-ink" font-size="13" font-weight="700">제3자 데이터센터</text>
+<text x="258" y="526" class="s-mute" font-size="12">(콜로케이션 임차)</text>
+<text x="258" y="548" class="s-mute" font-size="12">건물 운영은</text>
+<text x="258" y="566" class="s-mute" font-size="12">클플이 통제 못 함</text>
+<text x="258" y="586" class="s-mute" font-size="12">— 8-K 원문</text>
+<rect x="420" y="482" width="160" height="120" rx="8" class="s-card"/>
+<text x="433" y="506" class="s-ink" font-size="13" font-weight="700">클플 설계 서버</text>
+<text x="433" y="526" class="s-mute" font-size="12">CPU·메모리·네트워크</text>
+<text x="433" y="548" class="s-mute" font-size="12">= $2.3B CapEx의</text>
+<text x="433" y="566" class="s-mute" font-size="12">대부분 (추정)</text>
+<rect x="595" y="482" width="160" height="120" rx="8" class="s-card"/>
+<text x="608" y="506" class="s-ink" font-size="13" font-weight="700">그 위 소프트웨어</text>
+<text x="608" y="526" class="s-mute" font-size="12">isolate 기반 Workers·</text>
+<text x="608" y="544" class="s-mute" font-size="12">DO·Containers 효율을</text>
+<text x="608" y="562" class="s-mute" font-size="12">근거로 듦 (보도자료)</text>
+<text x="608" y="586" class="s-mute" font-size="12">실제 스택은 미공개</text>
+<rect x="20" y="482" width="170" height="120" rx="8" class="s-card" stroke="#ffb400" stroke-width="2"/>
+<text x="34" y="508" class="s-ink" font-size="14" font-weight="700">미국 AI 랩 1곳</text>
+<text x="34" y="530" class="s-mute" font-size="12">이름 비공개</text>
+<text x="34" y="552" class="s-mute" font-size="12">에이전트·코드 실행 등</text>
+<text x="34" y="570" class="s-mute" font-size="12">범용 CPU 작업 (추정)</text>
+<path d="M190,542 L243,542" stroke="#f38020" stroke-width="2.5" fill="none" marker-end="url(#ao)"/>
+<path d="M498,400 L498,438" stroke="#ffb400" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+<text x="508" y="424" class="s-mute" font-size="12">같은 운영 역량·공급망·소프트웨어, 다른 하드웨어 (기존 망과 공유 X)</text>
+<text x="810" y="470" class="s-ink" font-size="13" font-weight="700">+ $0.75B+ pool-of-funds</text>
+<text x="810" y="490" class="s-mute" font-size="12">같은 고객이 위 주황 망의</text>
+<text x="810" y="508" class="s-mute" font-size="12">일반 서비스(Workers 등)를</text>
+<text x="810" y="526" class="s-mute" font-size="12">쓰는 약정 확대분</text>
+<path d="M880,448 L880,400" stroke="#f38020" stroke-width="2" stroke-dasharray="4 4" fill="none" marker-end="url(#ao)"/>
+</svg>
+</div>
+<div class="note"><b>포인트:</b> 네가 알던 "맨 앞단 방화벽"은 위 그림의 파란 칸(애플리케이션 서비스) 하나다. 틀린 게 아니라 <b>4층짜리 건물의 1개 층만 본 것</b>. 그리고 이번 CPU 계약은 그 건물 옆에 새로 지은 별채(전용 클러스터)라고 보면 된다.</div>
+</section>
+
+<section id="q1">
+<h2><i>1</i>클라우드플레어가 파는 것 — 사업 부문별</h2>
+<p class="lead">먼저 솔직하게: <b>클라우드플레어는 제품별 매출을 공시하지 않는다.</b> 10-K·실적 발표에 나오는 건 지역별 매출, 대형 고객 비중, DBNR 정도다. 그래서 아래 "매출 비중" 칸은 공시로 확인되는 신호만 적었다.</p>
+<table class="stack">
+<thead><tr><th>부문</th><th>고객이 사는 것 (쉽게)</th><th>대표 제품</th><th>과금 방식</th><th>매출 비중 (공시로 확인되는 범위)</th></tr></thead>
+<tbody>
+<tr><td><b>애플리케이션 서비스</b></td><td>"내 웹사이트·API 앞에 서서 공격은 막고, 콘텐츠는 빨리 뿌려줘." 네가 알던 그 부분</td><td>DNS, CDN, DDoS 방어, WAF, 봇 관리, SSL, API Shield, 로드밸런서</td><td>도메인당 월정액: Free $0 / Pro $20(연납) / Business $200(연납) / Enterprise 맞춤 연간계약. DDoS 트래픽은 무제한·무과금이 원칙</td><td>제품별 미공시. 회사 역사상 본업이라 여전히 가장 큰 덩어리로 보는 게 상식적 <span class="pill est">추정</span></td></tr>
+<tr><td><b>네트워크 서비스</b></td><td>"웹사이트 말고 우리 회사 IP 대역·지사망 전체를 지켜줘. 비싼 MPLS 전용선도 대체해줘"</td><td>Magic Transit, Magic WAN, Magic Firewall, Spectrum</td><td>엔터프라이즈 계약 중심(대역폭·사이트 단위)</td><td>미공시</td></tr>
+<tr><td><b>Zero Trust / SASE</b><br>(Cloudflare One)</td><td>"직원들이 VPN 없이 사내 앱에 안전하게 붙고, 인터넷 쓸 때도 필터링해줘"</td><td>Access, Gateway, CASB, DLP, 브라우저 격리, 이메일 보안</td><td><b>사용자(seat)당 월 $7</b>, 50명까지 무료, 대기업은 연간 맞춤 단가</td><td>미공시. CFO: Workers 다음으로 빠르게 큼. 마진 높지만 영업 사이클 김(Q3 콜)</td></tr>
+<tr><td><b>개발자 플랫폼</b></td><td>"서버 관리 없이 내 코드를 전 세계 클플 서버에서 돌려줘. 데이터도 저장해줘"</td><td>Workers, Durable Objects, Containers, Sandbox, Browser Rendering, R2, D1, KV</td><td><b>사용량 과금</b>. Workers: 월 $5 + 요청 백만 건당 $0.30 + CPU 백만 ms당 $0.02. 대기 시간(duration)은 무과금, 이그레스(데이터 반출) 무료</td><td>미공시. CFO: <b>가장 빠르게 크는 라인</b>. "pool-of-funds 딜 거의 전부에 Workers가 큰 비중"(Prince, Q3)</td></tr>
+<tr><td><b>AI</b></td><td>"GPU로 AI 모델 돌려줘" + "AI 크롤러·에이전트 트래픽을 통제·과금하게 해줘"</td><td>Workers AI(GPU 추론), AI Gateway, Vectorize, AI Crawl Control, Pay-per-crawl, Firewall for AI</td><td>추론은 사용량(뉴런 단위), 나머지는 플랜·애드온</td><td>미공시. Q3 콜: 매출 상회의 주 원인은 "변동(사용량) 매출", Workers·에이전트 워크로드 성장</td></tr>
+<tr><td><b>NEW: 전용 인프라</b></td><td>"우리만 쓰는 CPU 클러스터를 지어서 운영해줘" — 12/14 계약</td><td>단일 테넌트 CPU 컴퓨팅 인프라, Cloudflare Everywhere(고객 DC에 플랫폼 설치)</td><td>다년 고정 약정(트랜치별 84개월), 지연 시 할인·SLA 크레딧</td><td>2026년 기여 "미미(de minimis)". 2028년엔 연 $1.1B+ 규모 → 전체의 큰 비중</td></tr>
+</tbody>
+</table>
+<h3>그럼 "비중" 대신 뭘 보면 되나</h3>
+<div class="grid">
+<div style="--c:var(--blue)"><h4>대형 고객 비중 75%</h4><p>연 $10만+ 고객 5,006곳이 매출의 75%(Q3, 전 분기 73%). 개인·스타트업 무료 고객 수백만은 "퍼널"이고 돈은 대기업에서 나온다.</p></div>
+<div style="--c:var(--green)"><h4>지역: 미국 52%</h4><p>Q3 미국 52%(+44%), EMEA 26%(+32%), APAC 14%(+32%). 미국 성장이 튀는 건 AI·Workers 수요와 같은 방향.</p></div>
+<div style="--c:var(--violet)"><h4>pool-of-funds가 경계를 지운다</h4><p>고객이 "$X를 약정하고 클플 제품 아무거나 꺼내 쓰는" 계약. 그래서 회사 스스로도 제품별 매출 칼같이 나누기 애매하고, 공시도 안 하는 구조. 이번 딜에도 $0.75B+ 붙음.</p></div>
+</div>
+</section>
+
+<section id="q2">
+<h2><i>2</i>보안 회사가 왜 갑자기 CPU를?</h2>
+<p class="lead">"갑자기"가 아니다. 클라우드플레어는 처음부터 <b>CPU 덩어리 서버를 전 세계에 깔아놓고 그걸로 보안을 판 회사</b>였다. 보안 기능은 전부 소프트웨어고, 그 소프트웨어는 CPU에서 돈다.</p>
+<div class="grid">
+<div><h4>1단계: 보안·CDN도 결국 CPU 작업</h4><p>요청 하나 들어올 때마다 TLS 복호화, WAF 규칙 검사, 봇 점수 매기기, 캐시 조회를 한다. 전부 CPU 연산. 클플은 이걸 하려고 AMD EPYC 기반 서버를 직접 설계해서 340개+ 도시에 깔았다.</p></div>
+<div><h4>2단계: "남는 CPU에서 고객 코드도 돌려주자" = Workers</h4><p>2017년 Workers 출시. 보안 검사하던 바로 그 서버에서 고객이 올린 코드를 실행해준다. 원래 자기들 보안 기능을 빨리 만들려고 쓰던 내부 플랫폼을 외부에 판 것. Prince도 "우리 망을 짓게 해준 Workers 플랫폼이 고밀도 컴퓨팅 공급에도 딱 맞더라"고 말함(12/14 보도자료).</p></div>
+<div><h4>3단계: 에이전트 시대 → CPU가 모자라다</h4><p>AI 모델 추론은 GPU지만, 에이전트가 <b>코드 실행·브라우저 조작·툴/API 호출·상태 관리</b>하는 "손발" 작업은 CPU다. 클플은 같은 날 "에이전트를 돌릴 CPU 수요가 업계 생산량을 앞지른다"며 Cloudflare Everywhere까지 발표.</p></div>
+<div><h4>4단계: 이번 계약 = 운영 능력 자체를 판다</h4><p>망 위에서 쪼개 파는 대신, 한 고객 전용으로 CPU 클러스터를 짓고 운영해준다. 파는 건 "보안"이 아니라 <b>서버 설계·조달·대규모 운영 노하우</b>. CEO: "하드웨어를 대규모로 배치하는 운영 역량의 전문가가 됐다."</p></div>
+</div>
+<div class="note"><b>비유:</b> 클플은 "경비 회사"인 줄 알았는데, 사실 전국에 <b>자기 건물(서버)</b>을 깔아놓고 1층에서 경비 서비스를, 2층에서 사무실 임대(Workers)를 하던 회사다. 이번엔 대형 고객 하나가 "우리 전용 건물을 하나 지어 관리까지 해줘"라고 한 것.</div>
+</section>
+
+<section id="q3">
+<h2><i>3</i>CPU를 어떤 방식으로 제공하나</h2>
+<p class="lead">클플이 CPU를 파는 방식은 세 가지 스펙트럼이고, <b>이번 계약은 맨 오른쪽(전용 인프라)</b>이다. Workers 같은 서버리스가 아니다. 이게 이전 세션 해석에서 제일 크게 고쳐야 할 부분.</p>
+<div class="spec">
+<div><h4>Workers / Durable Objects</h4><p>멀티테넌트 서버리스. 수천 고객 코드가 같은 서버에서 isolate(V8 격리 공간)로 돎. CPU ms·요청 단위 과금. 340개 도시 전역.</p></div>
+<div><h4>Containers / Sandbox</h4><p>리눅스 컨테이너를 클플 망에서 실행. 깨어 있는 동안만 과금. 무거운 코드 실행·에이전트 샌드박스용.</p></div>
+<div><h4>★ 전용 단일 테넌트 인프라</h4><p>한 고객만 쓰는 CPU 하드웨어. 특정 DC 사이트에 고밀도 배치. 트랜치별 84개월 고정 약정. <b>이번 $7.9B</b>.</p></div>
+</div>
+<h3>8-K 원문으로 확인한 계약 구조</h3>
+<table class="stack">
+<thead><tr><th>항목</th><th>8-K·보도자료 원문</th><th>쉽게 말하면</th></tr></thead>
+<tbody>
+<tr><td><b>성격</b></td><td>"single-tenant CPU compute infrastructure services"</td><td>남과 나눠 쓰지 않는 전용 CPU 인프라. 서버리스 X</td></tr>
+<tr><td><b>금액</b></td><td>8-K: "approximately $7.9 billion, subject to certain adjustments and late delivery discounts and service and other credits". 보도자료: + pool-of-funds "more than $750 million in cloud services"</td><td>$7.9B는 확정 금액이 아니라 지연 할인·SLA 크레딧 차감 전. $0.75B는 8-K 본문엔 없고 보도자료에만 있음</td></tr>
+<tr><td><b>기간</b></td><td>"each tranche will have a commitment end date of 84 months from the delivery and acceptance of the tranche"</td><td>"7년"은 트랜치마다 납품·인수 시점부터 84개월. 2027년 말 마지막 트랜치면 2034년 말까지 감</td></tr>
+<tr><td><b>납기</b></td><td>"multiple tranches during 2027". 2027 Q2 말 약 45%, 2027년 말 100%</td><td>1년 안에 전부 깔아야 함. 실행 리스크의 핵심</td></tr>
+<tr><td><b>돈 받는 시점</b></td><td>고객은 "will not owe fees for the undelivered services until they are delivered and accepted"</td><td>깔고 검수 통과해야 매출. CapEx는 먼저 나감 → 2026 Q4~2027 H1 FCF 압박</td></tr>
+<tr><td><b>해지 조건</b></td><td>① 지연이 일정 기간 넘으면 미납분 해지 가능 ② 사이트 가용성이 기준 미달로 지속되면 "affected services, but not the entire agreement" 해지 ③ 특정 회사들로의 클플 경영권 변경 시 무책 해지 ④ 미해소 중대 위반·파산</td><td>전체 계약이 한 방에 날아가는 구조는 아니지만, 납기·가동률 못 맞추면 부분적으로 깎임</td></tr>
+<tr><td><b>Workers와의 관계</b></td><td>보도자료: "isolate-based architecture of Cloudflare's Workers developer platform and efficiency across compute primitives from Workers to Durable Objects and Containers"</td><td>자기 소프트웨어 효율을 근거로 들었지만, 전용 하드웨어 위에서 정확히 뭐가 도는지는 미공개</td></tr>
+</tbody>
+</table>
+<div class="note warn"><b>재밌는 반전:</b> Prince는 불과 5주 전 Q3 콜에서 "우리는 엔지니어링 회사지 금융공학 회사가 아니다"라며 네오클라우드식 딜과 선을 그었다. 이번 딜은 지분 맞교환·벤더 파이낸싱이 없다는 점에서 그 말과 모순은 아니지만, <b>"단일 고객 전용 하드웨어 장기 임대"라는 형태 자체는 네오클라우드와 닮았다.</b> 시장이 이 매출에 SaaS 멀티플을 줄지는 별개 문제.</div>
+</section>
+
+<section id="q4">
+<h2><i>4</i>AI 랩은 왜 AWS·구글·애저가 아니라 클라우드플레어에서?</h2>
+<p class="lead">회사는 이유를 공식적으로 말하지 않았다. 아래는 공개 정보로 합리적으로 추론한 것이고, 관점별로 이유의 강도가 다르다. 솔직히 말하면 <b>"망 위치"는 이번 전용 계약에선 약한 이유</b>다.</p>
+<table class="stack">
+<thead><tr><th>관점</th><th>근거</th><th>이번 계약에 대한 설명력</th></tr></thead>
+<tbody>
+<tr><td><b>공급(구할 수 있냐)</b></td><td>클플 스스로 "CPU 수요가 업계가 만들 수 있는 양을 앞지른다"고 발표. 하이퍼스케일러 CapEx는 GPU에 몰리고 있음. 아카마이도 9월 앤트로픽과 7년 $11.6B CPU 계약 → AI 랩들이 2선 인프라 업체에서 CPU를 쓸어 담는 중</td><td><span class="pill ok">강함</span> 가장 그럴듯한 1순위 이유</td></tr>
+<tr><td><b>벤더 다변화</b></td><td>AI 랩은 특정 하이퍼스케일러(대개 투자자이자 경쟁자)에 대한 종속을 줄이려 함. 하이퍼스케일러는 자체 모델·에이전트 제품으로 경쟁 관계</td><td><span class="pill ok">강함</span> 클플은 자체 프런티어 모델 경쟁자가 아님 <span class="pill est">추정</span></td></tr>
+<tr><td><b>가격·효율</b></td><td>자체 설계 서버, CFO "highly-efficient server architecture", 클플 망은 이그레스 무료가 원칙. isolate는 컨테이너 대비 메모리 10~100배 적게 쓴다고 주장 → 같은 CPU에 에이전트를 훨씬 많이 올림</td><td><span class="pill unk">중간</span> 실제 단가 비교 자료 없음. isolate를 전용 HW에서 쓰는지 미공개</td></tr>
+<tr><td><b>에이전트 특성</b></td><td>에이전트는 대부분 시간을 LLM 응답·외부 API 기다리며 놀고, 짧게 CPU를 씀 → VM·컨테이너를 1개씩 주면 낭비. isolate·Durable Objects는 에이전트 1개 = 가벼운 객체 1개</td><td><span class="pill unk">중간</span> 클플 일반 망(Workers)에선 강한 논리, 전용 클러스터에서도 같은 SW를 쓰면 유효</td></tr>
+<tr><td><b>망 위치·속도</b></td><td>클플 망 뒤에 웹의 큰 부분이 있음 → 에이전트가 웹을 돌아다닐 때 지연·비용 유리. Q3 콜에서 Prince도 "옆 데이터센터끼리 에이전트가 대화" 밀도 논리 언급</td><td><span class="pill fix">약함</span> 이번 건은 340개 도시 엣지가 아니라 특정 사이트 전용 클러스터. 엣지 위치 장점은 $0.75B pool-of-funds(일반 망) 쪽에 해당</td></tr>
+<tr><td><b>기존 관계</b></td><td>이미 클플 클라우드 서비스를 쓰는 고객(약정 "확대"). 일부 보도는 Prince가 콜에서 "Workers를 이미 쓰는 프런티어 랩"이라 했다고 전함</td><td><span class="pill ok">강함</span> 단, 콜 발언은 1차 녹취록으로 미확인</td></tr>
+</tbody>
+</table>
+<div class="note"><b>고객은 누구?</b> 모른다. 8-K도 "leading US-based AI company"뿐. 이전 세션 노트의 "Q3 콜에서 OpenAI가 고객 사례로 언급"은 사실이지만, 그건 <b>크롤링 효율화(페이지 변경 힌트) 유료 서비스</b> 얘기였지 Workers·컴퓨팅 얘기가 아니었다. 앤트로픽은 아카마이와 계약했지만 그렇다고 배제되는 것도 아님. 8-K의 "특정 회사로의 경영권 변경 시 해지 가능" 조항은 고객이 경쟁사(아마 하이퍼스케일러)를 경계한다는 힌트 정도.</div>
+</section>
+
+<section id="q5">
+<h2><i>5</i>데이터센터를 새로 짓나? $2.3B는 서버냐 건물이냐</h2>
+<p class="lead">결론: <b>건물은 안 짓는다. 남의 데이터센터 공간을 임차(콜로케이션)하고, 그 안에 자기 서버를 새로 사서 넣는다.</b> 기존 340개 도시 거점에 끼워 넣는 것도 아니다. 8-K 문구가 꽤 명확하다.</p>
+<blockquote>"we will not control the operation of the data centers that we use to provide compute infrastructure services for the Customer"<cite>Cloudflare 8-K (2026-12-14), Item 8.01 리스크 팩터</cite></blockquote>
+<blockquote>"delays in entering into contracts for data center space needed to provide the services to the Customer"<cite>같은 8-K — 리스크로 "DC 공간 계약 지연"을 명시 = 아직 다 확보 안 됐을 수 있음</cite></blockquote>
+<blockquote>"we have committed to provide hardware and related data center availability by certain deadlines during 2027"<cite>같은 8-K</cite></blockquote>
+<div class="grid">
+<div style="--c:var(--green)"><h4>건물·전력: 임차 (운영비)</h4><p>제3자 DC 운영사 공간을 빌림 → 비용은 CapEx가 아니라 임차료로 매출원가에 잡힐 것 <span class="pill est">추정</span>. 클플은 원래도 자체 건물 없이 통신사·IX·콜로 DC에 랙을 넣는 회사라 운영 방식은 익숙함.</p></div>
+<div style="--c:var(--orange)"><h4>$2.3B CapEx: 서버·부품</h4><p>8-K·보도자료는 CapEx 내역을 쪼개지 않았다. 다만 건물을 임차하니 <b>CPU·메모리·네트워크 장비 = 사실상 전부 서버</b>로 보는 게 합리적 <span class="pill est">추정</span>. 일부 보도는 CFO가 핵심 부품을 협상가로 확보했다고 했다고 전함(1차 자료로 미확인).</p></div>
+<div style="--c:var(--blue)"><h4>규모 감</h4><p>2026년 평소 네트워크 CapEx 가이던스는 매출의 14~15% ≈ $0.43B. 이번 $2.3B는 그 <b>약 5배</b>를 9개월에 몰아 씀(26Q4 50% / 27H1 40% / 27Q3 10%). Q3 말 현금·유가증권 $5.1B로 자체 충당.</p></div>
+</div>
+<h3>아카마이와 비교 — 클플이 자본을 덜 쓰는 이유</h3>
+<div class="bars">
+<div><span>아카마이 CapEx/계약액</span><i style="width:47%;--c:var(--blue)"></i><b>$5.5B / $11.6B = 47%</b></div>
+<div><span>클플 CapEx/CPU 계약액</span><i style="width:29%"></i><b>$2.3B / $7.9B = 29%</b></div>
+</div>
+<p style="font-size:14px;color:var(--mute)">해석: ① 클플은 건물을 임차로 돌려 CapEx에서 빠졌을 수 있고 ② 자체 설계 서버·isolate 효율로 같은 매출에 하드웨어가 덜 들 수 있다 <span class="pill est">추정</span>. 반대로 임차료가 매출원가로 가면 이 딜의 매출총이익률은 기존 사업(약 72%)보다 낮을 수 있다. CFO는 매출총이익률이 아니라 "장기 영업 모델 목표 대비 크게 accretive한 수익성"이라고만 표현했다는 점에 주목.</p>
+</section>
+
+<section id="fix">
+<h2><i style="--c:var(--red)">!</i>이전 세션 해석 — 맞은 것과 틀린 것</h2>
+<p class="lead">노트(`notes/cloudflare-context.md`)를 8-K 원문·Q3 콜과 대조했다. 큰 줄기는 맞았는데, 계약의 "형태"를 Workers 쪽으로 너무 끌어당겨 해석한 게 문제였다.</p>
+<table class="stack">
+<thead><tr><th>이전 해석</th><th>판정</th><th>바로잡은 내용</th></tr></thead>
+<tbody>
+<tr><td>Workers는 CPU 사용 시간만 과금해서 대기가 긴 에이전트에 단가가 맞음 → 이번 계약의 해자</td><td><span class="pill fix">수정</span></td><td>Workers 과금 구조 설명 자체는 맞음(duration 무과금 확인). 하지만 <b>이번 $7.9B는 단일 테넌트 전용 인프라의 고정 약정</b>이라 CPU ms 과금과 무관. Workers 논리는 $0.75B pool-of-funds와 일반 망 사업에 해당</td></tr>
+<tr><td>330개 도시 엣지보다 일부 거점에 고밀도로 깔 것 (추정)</td><td><span class="pill ok">확인</span></td><td>추정이 아니라 8-K로 사실상 확인. 게다가 "거점"은 기존 클플 PoP이 아니라 <b>제3자 데이터센터 임차 공간</b></td></tr>
+<tr><td>성격은 "CPU 네오클라우드"에 가까움</td><td><span class="pill ok">대체로 맞음</span></td><td>형태는 맞다. 다만 지분·벤더 파이낸싱 없는 순수 서비스 계약이고, 클플은 isolate 소프트웨어 효율을 차별점으로 내세움</td></tr>
+<tr><td>7년, $8.6B</td><td><span class="pill fix">보완</span></td><td>8-K상 CPU 계약은 "약 $7.9B, 조정·지연 할인·크레딧 차감 전". 기간은 <b>트랜치별 84개월</b>이라 실제 매출은 2034년까지 이어짐. $0.75B는 보도자료에만 있음</td></tr>
+<tr><td>해지·납기 조건 (8-K 확인 필요)</td><td><span class="pill ok">확인 완료</span></td><td>지연 시 할인·미납분 해지, 사이트별 가동률 미달 시 해당분 해지(전체 X), 특정 회사로의 경영권 변경 시 해지. 위 3번 표 참고</td></tr>
+<tr><td>Q3 콜에서 OpenAI가 고객 사례로 언급 → OpenAI일 가능성</td><td><span class="pill unk">근거 약함</span></td><td>OpenAI 언급은 크롤링 효율화 서비스 얘기였음. 컴퓨팅 계약 상대 추정 근거로는 약함. 고객은 여전히 미상</td></tr>
+<tr><td>매출총이익률 희석 (현재 약 75%)</td><td><span class="pill fix">수정</span></td><td>Q3 매출총이익률은 이미 <b>72.4%</b>(전년 대비 -290bp, 콜 기준). Workers 비중 확대로 이미 내려오는 중이고, 이 딜이 더 누를 가능성</td></tr>
+<tr><td>2027년 계약 매출 약 $0.4~0.6B</td><td><span class="pill fix">하향</span></td><td>CPU 연 $1.13B × 하반기에만 45%→100% 램프 가정 시 2027년 약 <b>$0.3~0.45B</b> <span class="pill est">추정</span>. 검수 지연 시 더 밀림. 연간 풀 반영은 2028년 맞음</td></tr>
+<tr><td>12/14 가이던스 상향은 계약 효과</td><td><span class="pill fix">주의</span></td><td>보도자료는 상향분에 대한 계약 기여가 "de minimis"라고 명시. 즉 Q4 $845M→$875M 상향(+$30M)은 <b>기존 사업이 잘 나가서</b>다. 오히려 더 좋은 신호</td></tr>
+<tr><td>CPU는 LLM 추론(GPU)용이 아니라 에이전트 손발용</td><td><span class="pill unk">타당한 추정</span></td><td>회사가 워크로드를 특정하진 않음. 다만 같은 날 Everywhere 발표에서 "에이전트를 돌리는 CPU" 부족을 명시해 방향은 맞음</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="num">
+<h2><i>6</i>숫자 영향과 리스크</h2>
+<table class="stack">
+<thead><tr><th>항목</th><th>숫자</th><th>메모</th></tr></thead>
+<tbody>
+<tr><td><b>연평균 계약가치</b></td><td>$1.2B+ (CPU 약 $1.13B + pool-of-funds)</td><td>FY2026 매출 $2.99B의 약 41%</td></tr>
+<tr><td><b>2027 매출 기여</b></td><td>약 $0.3~0.45B <span class="pill est">추정</span></td><td>45%는 Q2 말, 100%는 연말 → 하반기 위주</td></tr>
+<tr><td><b>2028 이후</b></td><td>연 $1.1B+</td><td>기존 사업이 +30%대로 크면 2028년 전체의 약 20~25%가 한 고객 <span class="pill est">추정</span></td></tr>
+<tr><td><b>CapEx·FCF</b></td><td>$2.3B, 26Q4~27Q3</td><td>매출 시작 전에 돈이 먼저 나감 → 2026 Q4~2027 상반기 FCF 마이너스 가능성</td></tr>
+</tbody>
+</table>
+<div class="grid">
+<div style="--c:var(--red)"><h4>고객 쏠림</h4><p>8-K 스스로 "향후 매출의 상당 부분이 단일 고객에서 나온다"고 리스크로 적음. 그 고객이 AI 투자 사이클 꺾일 때 흔들리면 같이 흔들림.</p></div>
+<div style="--c:var(--red)"><h4>실행 리스크</h4><p>"단일 고객 대상 대규모 장기 인프라 경험이 제한적"이라고 회사가 직접 씀. DC 공간 계약 지연, 부품(특히 메모리) 수급, 1년 내 전량 납품.</p></div>
+<div style="--c:var(--amber)"><h4>멀티플 리스크</h4><p>PSR 30~40배는 고마진 SaaS 프리미엄. 매출 중 "전용 하드웨어 임대" 비중이 커질수록 시장이 네오클라우드 멀티플을 섞어 적용할 위험.</p></div>
+<div style="--c:var(--green)"><h4>업사이드</h4><p>첫 사례가 레퍼런스가 되면 다른 AI 랩·국가(소버린)로 확장. 같은 날 낸 Cloudflare Everywhere가 그 깔때기. 기존 사업은 이미 +39%로 재가속 중.</p></div>
+</div>
+</section>
+
+<section id="check">
+<h2><i>7</i>투자 체크포인트 — 앞으로 뭘 보면 되나</h2>
+<table class="stack">
+<thead><tr><th>체크할 것</th><th>왜</th><th>어디서</th></tr></thead>
+<tbody>
+<tr><td><b>계약서 원문</b></td><td>지연 할인율, 해지 트리거 기간, "특정 회사" 목록, 가격 조정 조항</td><td>FY2026 10-K 첨부 (2027년 2월경)</td></tr>
+<tr><td><b>CapEx 집행 vs 가이던스</b></td><td>26Q4에 약 $1.15B 나가야 계획대로. 덜 나가면 납기 리스크 신호</td><td>Q4 실적(2027년 2월) 현금흐름표</td></tr>
+<tr><td><b>2027 Q2 말 45% 납품·검수</b></td><td>첫 매출 인식 시점. 여기서 밀리면 할인·부분 해지 조항 작동</td><td>2027 Q2·Q3 실적 콜</td></tr>
+<tr><td><b>매출총이익률 분리 공시 여부</b></td><td>이 딜이 마진을 얼마나 희석하는지. 회사가 따로 쪼개서 보여주는지가 투명성 신호</td><td>분기 실적·콜</td></tr>
+<tr><td><b>기존 사업 성장률 (딜 제외)</b></td><td>본업이 +30%대 유지하는지. 딜 매출이 섞이면 착시 생김</td><td>회사가 딜 제외 성장률을 따로 줄지 확인</td></tr>
+<tr><td><b>2호 고객 / Everywhere 계약</b></td><td>1회성 딜인지 사업 라인인지 판가름</td><td>보도자료·8-K</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer>
+<h3>출처</h3>
+<ul>
+<li><a href="https://www.sec.gov/Archives/edgar/data/0001477333/000147733326000063/net8k12142026exhibit991.htm">Cloudflare 8-K Ex.99.1 보도자료 (2026-12-14) — $8.6B+ 계약, CapEx, 가이던스</a></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/1477333/000147733326000063/cloud-20261210.htm">Cloudflare 8-K 본문 (Item 1.01·8.01) — single-tenant, 트랜치 84개월, 해지 조건, 제3자 DC</a></li>
+<li><a href="https://cloudflare.net/news/news-details/2026/Cloudflare-Announces-Cloudflare-Everywhere-Bringing-Its-Platform-to-Customers-Own-Data-Centers-and-Private-Clouds/default.aspx">Cloudflare Everywhere 보도자료 (2026-12-14)</a> · <a href="https://www.techzine.eu/news/infrastructure/146570/cloudflare-everywhere-brings-workers-to-your-own-data-center/">Techzine</a></li>
+<li><a href="https://www.fool.com/earnings/call-transcripts/2026/11/06/cloudflare-net-q3-2026-earnings-call-transcript/">Cloudflare Q3 2026 실적 콜 녹취록 (Motley Fool)</a></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/0001477333/000147733326000060/q326exhibit991.htm">Cloudflare Q3 2026 실적 8-K</a> · <a href="https://www.sec.gov/Archives/edgar/data/1477333/000147733326000008/q425exhibit991.htm">FY2025 실적 8-K</a></li>
+<li><a href="https://www.bloomberg.com/news/articles/2026-12-14/cloudflare-signs-8-6-billion-computing-deal-with-major-ai-lab">Bloomberg (2026-12-14)</a> · <a href="https://finance.yahoo.com/technology/ai/articles/cloudflare-lands-record-8-6b-141000528.html">Proactive/Yahoo</a> · <a href="https://startupfortune.com/cloudflare-lands-an-86-billion-seven-year-ai-compute-deal/">Startup Fortune</a></li>
+<li><a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers·Durable Objects 가격</a> · <a href="https://www.cloudflare.com/plans/">도메인 플랜 가격</a> · <a href="https://www.cloudflare.com/plans/zero-trust-services/">Zero Trust 가격</a></li>
+<li><a href="https://www.akamai.com/newsroom/press-release/akamai-announces-11-6-billion-multi-year-agreement-with-anthropic-to-support-growing-demand">Akamai–Anthropic $11.6B 계약 보도자료 (2026-09)</a></li>
+<li><a href="https://www.trefis.com/stock/net/articles/630929/where-could-cloudflare-stock-s-next-growth-come-from/2026-12-03">Trefis — Workers 매출 미공시 관련</a></li>
+<li><a href="https://www.cloudflare.com/press/press-releases/2026/cloudflare-expands-its-agent-cloud-to-power-the-next-generation-of-agents/">Cloudflare Agent Cloud 확장 (2026-04)</a></li>
+</ul>
+<p>"추정" 표시는 작성자 판단이며 투자 권유가 아님. 12/14 컨퍼런스콜 녹취록은 확보하지 못해 콜 발언은 보도 인용 수준으로만 반영. 수치는 2026-12-15 기준 공개 자료.</p>
+</footer>
+</body>
+</html>
